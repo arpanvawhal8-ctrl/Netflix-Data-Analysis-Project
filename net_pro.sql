@@ -9,10 +9,11 @@ GROUP BY type;*/
 /* #Which country has produced the most content (Movies + TV Shows) on Netflix? List the top 5 countries. 
 select country , count(*) as total
 from netbook2
-where country is not null
+where country !=''
 group by country
 order by total desc
-limit 6;*/
+limit 5
+;*/
 
 #3. Retrieve a list of all movies and TV shows released in the year 2020. 
 /*select type , title
@@ -54,19 +55,22 @@ ORDER BY release_year DESC;*/
 
 #9. Who are the top 5 directors with the highest number of directed movies (excluding 'Not Given')? 
 
-/*select director, count(*) as total
-from netbook2
-where type = 'movie' and director is not null
-group by director
-order by total desc
-limit 5;*/
+/*SELECT director,
+       COUNT(*) AS total_movies
+FROM netflix_data
+WHERE type = 'Movie'
+      AND director != ''
+GROUP BY director
+ORDER BY total_movies DESC
+LIMIT 5;*/
 
 #10. In which year did Netflix add the highest amount of content to its platform? 
-/*select release_year, count(*) as total
-from netbook2
-where release_year is not null
-group by release_year
-order by total desc;*/
+/*SELECT RIGHT(date_added, 4) AS year_added,
+       COUNT(*) AS total_content
+FROM netflix_data
+GROUP BY RIGHT(date_added, 4)
+ORDER BY total_content DESC
+LIMIT 1;*/
 
 #11. Which are the 5 oldest movies released in India on Netflix? 
 
@@ -86,17 +90,23 @@ limit 5;*/
 /*SELECT title, duration
 FROM netbook2
 WHERE type = 'Movie'
-ORDER BY CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) DESC
+ORDER BY CAST(SUBSTRING_INDEX(dura3tion, ' ', 1) AS UNSIGNED) DESC
 LIMIT 1;*/
 
 #14. What is the most recently released movie for each country? 
 
-/*select title, date_added
-from netbook2
-where type = 'movie'
-group by country
-order by  date_added desc
-limit 1;*/
+/*WITH ranked_movies AS (
+    SELECT title,country,release_year,ROW_NUMBER() OVER(PARTITION BY country
+    ORDER BY release_year DESC) AS rn
+    FROM netflix_data
+    WHERE type = 'Movie'
+)
+SELECT
+    title,
+    country,
+    release_year
+FROM ranked_movies
+WHERE rn = 1;*/
 
 #15. Identify the release years in which more than 50 movies from India were released. 
 /*SELECT release_year,
